@@ -7,13 +7,16 @@ Talks to a ComfyUI server over its plain HTTP API:
 - ``GET  /history/{prompt_id}``   poll execution results
 - ``GET  /view``                  download generated images
 
-Only the standard httpx async client is used; no websocket is needed since
-history polling is fully adequate for one-shot generation jobs.
+- ``WS /ws``                    live step updates (optional)
 """
 
 from __future__ import annotations
 
 import asyncio
+import json
+import uuid
+from contextlib import suppress
+from urllib.parse import urlsplit, urlunsplit
 from dataclasses import dataclass, field
 from typing import Any, Optional
 
@@ -91,6 +94,8 @@ class ComfyClient:
         opts = node.get("input", {}).get("required", {}).get(input_key, [])
         if opts and isinstance(opts[0], list):
             return [str(x) for x in opts[0]]
+        if opts and opts[0] == "COMBO" and len(opts) > 1 and isinstance(opts[1], dict):
+            return [str(x) for x in opts[1].get("options", [])]
         return []
 
     async def list_unets(self) -> list[str]:
@@ -189,24 +194,96 @@ class ComfyClient:
             raise ComfyClientError(f"ComfyUI 未返回 prompt_id：{data}")
         return prompt_id
 
+    async def _connect_progress(self, client_id):
+        try:
+            from websockets import connect
+            base = urlsplit(self.base_url)
+            url = urlunsplit(("wss" if base.scheme == "https" else "ws", base.netloc,
+                              base.path + "/ws", "clientId=" + client_id, ""))
+            return await connect(url, open_timeout=2, close_timeout=1, max_size=None)
+        except Exception:
+            # Optional dependency or proxy without WebSocket support.
+            return None
+
+    @staticmethod
+    async def _watch_progress(socket, prompt_id, update, wake):
+        try:
+            async for frame in socket:
+                if not isinstance(frame, str):  # Binary preview, not a step.
+                    continue
+                try:
+                    event = json.loads(frame)
+                except ValueError:
+                    continue
+                data = event.get("data") if isinstance(event, dict) else None
+                if not isinstance(data, dict) or data.get("prompt_id") != prompt_id:
+                    continue
+                kind = event.get("type")
+                if kind in ("execution_success", "execution_error", "execution_interrupted") or (
+                        kind == "executing" and "node" in data and data["node"] is None):
+                    update(status="finishing", step=None, total=None)
+                    wake.set()
+                    return
+                if kind in ("execution_start", "executing"):
+                    update(status="running", step=None, total=None)
+                elif kind == "progress":
+                    value, total = data.get("value"), data.get("max")
+                    if type(value) is int and type(total) is int and 0 <= value <= total and total:
+                        update(status="running", step=value, total=total)
+        except Exception:
+            pass  # History remains authoritative after disconnects.
+        update(status="waiting", step=None, total=None)
+        wake.set()
+
+    async def generate(self, graph, timeout, update):
+        """Attach before submitting, then track one prompt without resubmission."""
+        client_id = uuid.uuid4().hex
+        socket = await self._connect_progress(client_id)
+        watcher = None
+        try:
+            prompt_id = await self.submit(graph, client_id)
+            update(prompt_id=prompt_id, status="queued" if socket is not None else "waiting")
+            wake = asyncio.Event()
+            if socket is not None:
+                watcher = asyncio.create_task(self._watch_progress(socket, prompt_id, update, wake))
+            return await self.wait_result(prompt_id, timeout, wake=wake if watcher else None)
+        finally:
+            if watcher is not None:
+                watcher.cancel()
+                await asyncio.gather(watcher, return_exceptions=True)
+            if socket is not None:
+                with suppress(Exception):
+                    await socket.close()
+
     async def wait_result(
         self,
         prompt_id: str,
         timeout: float,
         poll_interval: float = 1.5,
+        *, wake=None,
     ) -> ComfyJobResult:
         """Poll /history until the prompt finishes, fails or times out."""
         deadline = asyncio.get_event_loop().time() + timeout
         last_error = ""
         async with self._client() as client:
             while asyncio.get_event_loop().time() < deadline:
+                if wake is not None:
+                    # Watchdog for servers that never emit a terminal event.
+                    remaining = deadline - asyncio.get_event_loop().time()
+                    try:
+                        await asyncio.wait_for(wake.wait(), min(5, remaining))
+                    except asyncio.TimeoutError:
+                        pass
+                    if wake.is_set():
+                        wake = None
                 try:
                     resp = await client.get(f"{self.base_url}/history/{prompt_id}")
                     resp.raise_for_status()
                     history = resp.json()
                 except Exception as exc:  # noqa: BLE001
                     last_error = str(exc)
-                    await asyncio.sleep(poll_interval)
+                    if wake is None:
+                        await asyncio.sleep(poll_interval)
                     continue
 
                 entry = history.get(prompt_id)
@@ -215,7 +292,7 @@ class ComfyClient:
                     status = entry.get("status", {}) or {}
                     status_str = str(status.get("status_str", "")).lower()
                     completed = bool(status.get("completed", False))
-                    if images:
+                    if images and status_str != "error":
                         return ComfyJobResult(ok=True, prompt_id=prompt_id, images=images)
                     if status_str == "error" or (completed and not images):
                         messages = status.get("messages", []) or []
@@ -230,7 +307,8 @@ class ComfyClient:
                             prompt_id=prompt_id,
                             error=detail or "ComfyUI 执行出错（无输出图像）",
                         )
-                await asyncio.sleep(poll_interval)
+                if wake is None:
+                    await asyncio.sleep(poll_interval)
         return ComfyJobResult(
             ok=False,
             prompt_id=prompt_id,
@@ -275,15 +353,31 @@ class ComfyClient:
     # -- helpers -----------------------------------------------------
 
     async def resolve_unet(self, configured: str) -> str:
-        """Return a valid unet model name, falling back to the first one."""
-        unets = await self.list_unets()
-        if not unets:
-            raise ComfyClientError("ComfyUI 没有可用绘图模型（UNETLoader 列表为空）")
-        if configured:
-            if configured not in unets:
-                raise ComfyClientError(f"配置的绘图模型不存在：{configured}，请刷新模型列表后重新选择")
-            return configured
-        return unets[0]
+        """Keep existing diffusion filenames; prefix checkpoints to avoid collisions."""
+        if not configured:
+            raise ComfyClientError("请选择绘图模型")
+        if configured.startswith("ckpt:"):
+            info = await self.object_info("CheckpointLoaderSimple")
+            if configured[5:] not in self._required_options(info, "CheckpointLoaderSimple", "ckpt_name"):
+                raise ComfyClientError(f"找不到完整模型 {configured[5:]}")
+        elif configured not in await self.list_unets():
+            raise ComfyClientError(f"配置的绘图模型不存在：{configured}")
+        return configured
+
+    async def resolve_components(self, model, clip, clip_type, vae):
+        """Verify explicit selections against the server, never infer compatibility."""
+        if not clip or not vae or not clip_type or clip_type == "auto":
+            raise ComfyClientError(f"请为 {model} 指定文本编码器、编码器类型和 VAE")
+        encoders, decoders = await asyncio.gather(
+            self.object_info("CLIPLoader"), self.object_info("VAELoader"))
+        for label, selected, options in (
+            ("文本编码器", clip, self._required_options(encoders, "CLIPLoader", "clip_name")),
+            ("编码器类型", clip_type, self._required_options(encoders, "CLIPLoader", "type")),
+            ("VAE", vae, self._required_options(decoders, "VAELoader", "vae_name")),
+        ):
+            if selected not in options:
+                raise ComfyClientError(f"ComfyUI 未提供{label}：{selected}，请检查模型组")
+        return clip, clip_type, vae
 
     async def queue_status(self) -> dict:
         """Return the raw /queue payload (for the sidebar page)."""

@@ -55,8 +55,6 @@ textarea { font:12px/1.8 var(--mono); min-height:90px; resize:vertical; }
 .hint { font-size:12px; color:var(--text-dim); margin-top:7px; overflow-wrap:anywhere; }
 .field.wide { grid-column:1/-1; }
 .row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:14px; }
-.switch { display:flex; align-items:center; gap:9px; }
-.switch input { accent-color:var(--accent); width:18px; height:18px; }
 a { color:var(--accent); text-decoration:none; }
 .mono { font:12px/1.7 var(--mono); overflow-wrap:anywhere; }
 .preset-card { border:1px solid var(--border); border-radius:11px; margin-bottom:12px; overflow:hidden; }
@@ -67,6 +65,20 @@ a { color:var(--accent); text-decoration:none; }
 .p-steps { font-size:12px; white-space:nowrap; }
 .toggle { min-width:40px; }
 .preset-body { padding:22px; }
+.template-box { border:1px dashed var(--border); border-radius:10px; padding:14px; min-width:0; overflow-wrap:anywhere; }
+.template-box:first-child:has(+ [hidden]) { grid-column:1/-1; }
+.template-box.over { background:var(--accent-soft); border-color:var(--accent); }
+.template-box .row { margin:0; gap:8px; }
+.template-box strong { margin-right:auto; font-size:14px; }
+.template-box button { padding:6px 10px; font-size:12px; }
+.template-error { color:var(--err); margin-top:8px; }
+.template-box summary { cursor:pointer; color:var(--accent); margin-top:10px; }
+.template-box details { font-size:12px; line-height:1.8; }
+.template-box .node-map { max-height:220px; overflow:auto; font-family:var(--mono); }
+.guide-bar { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:7px; }
+.guide-bar label { margin:0; }
+.guide-bar select { width:auto; max-width:60%; min-height:32px; font-size:12px; padding:4px 8px; }
+.guide-bar + textarea { font:inherit; font-size:14px; line-height:1.6; }
 .preset-body.collapsed { display:none; }
 .lora-row { display:flex; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid var(--border); }
 .lora-row .name { flex:1; min-width:0; font:12px var(--mono); overflow-wrap:anywhere; }
@@ -81,18 +93,46 @@ th { font-weight:500; color:var(--text-dim); white-space:nowrap; }
 .empty { text-align:center; padding:44px 16px; color:var(--text-dim); }
 #status { position:fixed; bottom:20px; right:20px; max-width:min(440px,calc(100vw - 40px)); padding:14px 18px; background:var(--card); border:1px solid var(--border); border-left:4px solid var(--ok); border-radius:10px; box-shadow:0 8px 32px #10261920; display:none; z-index:99; white-space:pre-wrap; overflow-wrap:anywhere; }
 #status.err { border-left-color:var(--err); }
-.page-note { max-width:1180px; margin:24px auto 0; padding-top:14px; border-top:1px solid var(--border); color:var(--text-dim); font-size:11px; display:flex; justify-content:space-between; }
-.section-note { margin:-6px 0 20px; color:var(--text-dim); font-size:13px; }
-.command-guide { margin-top:20px; padding:16px; border-radius:9px; background:var(--accent-soft); }
-.command-guide>div { display:flex; gap:14px; margin:6px 0; align-items:baseline; }
-.command-guide span { color:var(--text-dim); flex:0 0 46px; font-size:12px; }
-.command-guide code { font:12px/1.8 var(--mono); overflow-wrap:anywhere; }
-.command-guide p { margin:12px 0 0; color:var(--text-dim); font-size:12px; }
-@media(min-width:1000px) { #tab-gen.active { display:grid; grid-template-columns:1fr 1fr; gap:18px; } #tab-gen .card:first-child { grid-column:1/-1; } #tab-gen .card:not(:first-child) .grid { grid-template-columns:1fr 1fr; } #tab-gen .card { margin-bottom:0; } }
+.grid + .grid { margin-top:20px; }
+@media(min-width:521px) { .grid.pair { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:800px) { .grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .tabs { margin-left:20px; margin-right:20px; } .topbar { padding:16px 20px; } .topbar button { padding:8px 11px; } .brand { flex-basis:100%; } #save-state { margin-right:auto; } .page-note { margin:24px 24px 0; } }
 @media(max-width:520px) { .topbar { gap:8px; } .topbar>button { flex:1; } #save-state { order:4; flex-basis:100%; } .workspace-head { padding:24px 16px 18px; align-items:flex-start; flex-direction:column; gap:16px; } .workspace-head h2 { font-size:24px; } .connection { width:100%; } .tabpanel { padding:0 16px; } .card { padding:18px; } .grid { grid-template-columns:minmax(0,1fr); gap:16px; } .tabs { margin-left:16px; margin-right:16px; } .tabs button { flex:none; } .preset-head { flex-wrap:wrap; gap:8px; } .p-unet { flex-basis:100%; order:5; } .preset-head input.p-name { flex:1; width:90px; } .p-steps { display:none; } .preset-body { padding:16px; } .page-note { margin:20px 16px 0; } }
 @media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none!important; transition:none!important; } }
 
+#jobs-table td:first-child { min-width:168px; font-variant-numeric:tabular-nums; }
+#jobs-table progress { display:block; margin:8px 0 4px; width:140px; height:9px; accent-color:var(--accent); }
+#import-box { padding:16px; margin:14px 0; border-radius:10px; background:var(--accent-soft); }
+#import-preview { white-space:pre-wrap; overflow-wrap:anywhere; margin:10px 0; }
+#import-box .row, details .grid { margin-top:12px; }
+.library-card,.trigger-part,.library-card .row,.library-card .field { margin-top:12px; }
+.library-card { border:1px solid var(--border); border-radius:12px; padding:14px; }
+.library-card summary { display:flex; align-items:center; gap:10px; cursor:pointer; font-weight:600; }
+.library-card summary::-webkit-details-marker { display:none; }
+.library-card summary::before { content:""; width:6px; height:6px; flex:none; border:solid currentColor; border-width:0 2px 2px 0; transform:rotate(-45deg); }
+.library-card[open] > summary::before, .compat[open] > summary::before { transform:rotate(45deg); }
+.library-card summary span { flex:1; min-width:0; overflow-wrap:anywhere; }
+.library-card summary label { display:flex; align-items:center; gap:7px; cursor:pointer; font-size:13px; font-weight:500; white-space:nowrap; }
+.compat { margin:14px 0; border:1px solid var(--border); border-radius:8px; padding:10px 12px; }
+.compat summary { font-size:13px; }
+.compat small { font-weight:400; color:var(--text-dim); }
+.compat-options { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr)); gap:8px 16px; margin-top:12px; }
+.compat-options label { display:flex; align-items:center; gap:8px; overflow-wrap:anywhere; font-size:13px; cursor:pointer; }
+.compat-options input { flex:none; width:16px; height:16px; margin:0; accent-color:var(--accent); }
+.library-card textarea { min-height:68px; font:inherit; }
+.trigger-part { background:var(--accent-soft); padding:14px; border-radius:10px; }
+.library-card .row { justify-content:space-between; }
+.trigger-part input[type=checkbox] { margin:0 8px; width:16px; height:16px; vertical-align:middle; }
+.weights { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; max-width:580px; }
+.weights label { font-size:13px; }
+#workflow-drop { padding:16px; border:1px dashed var(--border); border-radius:10px; margin-bottom:16px; }
+#tab-presets.dragging #workflow-drop { background:var(--accent-soft); border-color:var(--accent); }
+#tab-presets.dragging .card { outline:2px dashed var(--accent); }
+.field label.edit-toggle { display:flex; align-items:center; gap:10px; cursor:pointer; width:fit-content; font-size:14px; }
+.edit-toggle input { appearance:none; margin:0; width:38px; height:22px; border-radius:14px; background:var(--text-dim); cursor:pointer; }
+.edit-toggle input::before { content:""; display:block; margin:3px; width:16px; height:16px; border-radius:50%; background:white; }
+.edit-toggle input:checked { background:var(--accent); }
+.edit-toggle input:checked::before { transform:translateX(16px); }
+.edit-toggle input:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
 </style>
 </head>
 <body>
@@ -103,16 +143,12 @@ th { font-weight:500; color:var(--text-dim); white-space:nowrap; }
     <button id="btn-test-comfy">测试连接</button>
     <button id="btn-save" class="primary" disabled>保存配置</button>
   </header>
-  <div class="workspace-head"><div><div class="eyebrow">COMFYUI / SETTINGS</div><h2 id="section-title">绘图服务配置</h2><p id="section-description">管理连接、模型和调用规则。保存后，新任务使用新的设置。</p></div><div class="connection" id="connection"><strong id="connection-title">等待连接</strong><small id="connection-detail">读取配置后自动获取模型列表</small></div></div>
+  <div class="workspace-head"><div><div class="eyebrow">COMFYUI / SETTINGS</div><h2 id="section-title">连接与限制</h2></div><div class="connection" id="connection"><strong id="connection-title">等待连接</strong><small id="connection-detail">读取配置后自动获取模型列表</small></div></div>
 
   <nav class="tabs" id="tabs">
     <button data-tab="gen" class="active">连接与限制</button>
-    <button data-tab="default">默认参数</button>
-    <button data-tab="img2img">图生图设置</button>
-    <button data-tab="presets">模型预设</button>
-    <button data-tab="lora">LoRA 风格</button>
-    <button data-tab="bed">图床与发送</button>
-    <button data-tab="users">用户配置</button>
+    <button data-tab="presets">模型组</button>
+    <button data-tab="lora">LoRA 管理</button>
     <button data-tab="jobs">任务记录</button>
   </nav>
 
@@ -123,9 +159,8 @@ th { font-weight:500; color:var(--text-dim); white-space:nowrap; }
     <div class="card">
       <h2><span class="dot"></span>ComfyUI 连接</h2>
       <div class="grid">
-        <div class="field wide"><label>ComfyUI 地址（comfy_url）</label><input type="text" data-key="comfy_url"><div class="hint">本机如 http://127.0.0.1:8188；跨机器连接请填写实际地址，并让 ComfyUI 监听局域网</div></div>
-        <div class="field"><label>HTTP 请求超时（秒）</label><input type="number" data-key="request_timeout"></div>
-        <div class="field"><div class="switch" style="margin-top:22px"><input type="checkbox" data-key="enabled" data-type="bool"><label style="margin:0">启用绘图功能（总开关）</label></div></div>
+        <div class="field wide"><label>ComfyUI 地址（comfy_url）</label><input type="text" data-key="comfy_url"><div class="hint">填完地址自动读取模型和 LoRA，不用先保存。示例：http://127.0.0.1:8188</div></div>
+        <div class="field wide"><label>HTTP 请求超时（秒）</label><input type="number" data-key="request_timeout"></div>
       </div>
     </div>
     <div class="card">
@@ -134,166 +169,59 @@ th { font-weight:500; color:var(--text-dim); white-space:nowrap; }
         <div class="field"><label>最大生成像素 宽×高</label><input type="number" data-key="max_pixels"><div class="hint">1024×1024 = 1048576</div></div>
         <div class="field"><label>单边最大像素</label><input type="number" data-key="max_side"></div>
         <div class="field"><label>单次最大张数</label><input type="number" data-key="max_batch"></div>
+      </div>
+      <div class="grid pair">
         <div class="field"><label>LLM 工具同步等待（秒）</label><input type="number" data-key="sync_wait_seconds"><div class="hint">超时转后台补发，请勿 ≥ 60</div></div>
         <div class="field"><label>后台任务总超时（秒）</label><input type="number" data-key="job_timeout_seconds"></div>
       </div>
     </div>
-    <div class="card">
-      <h2><span class="dot"></span>聊天指令</h2>
-      <p class="section-note">文生图、图生图和放大都在聊天里进行。AI 会根据你的描述选择工具与参数。</p>
-      <div class="grid">
-        <div class="field"><div class="switch"><input type="checkbox" data-key="command_features_enabled" data-type="bool"><label>启用所有指令式功能</label></div><div class="hint">默认关闭。关闭时，所有聊天指令、个人设置和旧指令按钮均无法执行；AI 绘图工具仍可使用。</div></div>
-        <div class="field"><label>文生图指令</label><input type="text" data-key="command_prefix"></div>
-        <div class="field"><label>图生图指令</label><input type="text" data-key="img2img_command_prefix"></div>
-        <div class="field"><label>分步设置指令</label><input type="text" data-key="settings_command_prefix"><div class="hint">只发送这条指令，依次选择底模、尺寸、张数和 LoRA。</div></div>
-        <div class="field"><label>放大指令</label><input type="text" data-key="upscale_command_prefix"></div>
-        <div class="field"><label>LoRA 查询指令</label><input type="text" data-key="lora_command_prefix"></div>
-        <div class="field"><label>模型预设查询指令</label><input type="text" data-key="model_command_prefix"></div>
-      </div>
-      <div class="command-guide"><div><span>文生图</span><code id="text-command-example"></code></div><div><span>图生图</span><code id="image-command-example"></code></div><p>也可以直接对 AI 说「画一只猫」，或附图说「把这张图改成水彩风格」。</p></div>
-    </div>
-  </section>
-
-  <!-- Image editing defaults are configuration fields, not a generation form. -->
-  <section class="tabpanel" id="tab-img2img">
-    <div class="card">
-      <h2><span class="dot"></span>图生图默认参数</h2>
-      <p class="section-note">供聊天指令与 AI 工具调用使用。单次调用可以覆盖重绘幅度、尺寸、模型与 LoRA。</p>
-      <div class="grid">
-        <div class="field"><div class="switch"><input type="checkbox" data-key="img2img_enabled" data-type="bool"><label>启用图生图</label></div></div>
-        <div class="field"><div class="switch"><input type="checkbox" data-key="img2img_auto_on_attachment" data-type="bool"><label>带图的出图指令自动改图</label></div><div class="hint">附带或引用图片时，自动使用图生图。</div></div>
-        <div class="field"><label>默认重绘幅度</label><input type="number" data-key="img2img_denoise" min="0" max="1" step="0.01"><div class="hint">越低越接近原图；0 只调整尺寸。</div></div>
-        <div class="field"><label>默认尺寸适配</label><select data-key="img2img_resize_mode"><option value="contain">等比留白 · 保留完整画面</option><option value="crop">居中裁切 · 填满画布</option><option value="stretch">拉伸 · 使用指定宽高</option></select></div>
-        <div class="field"><label>默认图生图工作流</label><select data-key="img2img_backend"><option value="auto">自动识别模型</option><option value="standard">通用 VAE 图生图</option><option value="qwen_edit">Qwen Edit</option><option value="qwen_edit_plus">Qwen Edit Plus</option><option value="qwen_image_2_1">Qwen Image 2.1</option></select><div class="hint">模型预设中的选择优先于这里的默认值。</div></div>
-      </div>
-    </div>
-    <div class="card">
-      <h2><span class="dot"></span>放大与二次采样</h2>
-      <div class="grid">
-        <div class="field"><label>放大倍数</label><input type="number" data-key="upscale_scale" min="1.1" max="2" step="0.1"><div class="hint">对最近一张成图进行放大，仍受生成尺寸上限限制。</div></div>
-        <div class="field"><label>放大重绘幅度</label><input type="number" data-key="upscale_denoise" min="0.1" max="0.95" step="0.01"><div class="hint">幅度越低越保留细节，越高变化越大。</div></div>
-      </div>
-    </div>
-    <div class="card">
-      <h2><span class="dot"></span>原图限制与查找范围</h2>
-      <div class="grid">
+    <div class="card" id="input-limits">
+      <h2><span class="dot"></span>原图限制</h2>
+      <div class="grid pair">
         <div class="field"><label>单张原图上限（MB）</label><input type="number" data-key="img2img_max_input_mb" min="1" max="100"></div>
         <div class="field"><label>原图像素上限</label><input type="number" data-key="img2img_max_input_pixels" min="4096" max="100000000"></div>
-        <div class="field"><label>最近图片有效期（分钟）</label><input type="number" data-key="img2img_history_minutes" min="0"><div class="hint">0 表示仅使用当前消息或引用图片。</div></div>
-        <div class="field"><label>最近消息检索数量</label><input type="number" data-key="img2img_history_limit" min="1" max="100"></div>
-      </div>
-      <p class="hint">依次查找当前消息、引用消息、同一会话同一用户的最近图片。蒙版白色区域重绘，黑色区域保留；额外参考图最多两张，需要对应的 Qwen 工作流。</p>
-    </div>
-  </section>
-
-  <!-- ================= Tab 2: 默认出图 ================= -->
-  <section class="tabpanel" id="tab-default">
-    <div class="card">
-      <h2><span class="dot"></span>默认模型组合</h2>
-      <div class="grid">
-        <div class="field"><label>绘图模型（unet_name）</label><select data-key="unet_name" data-dynamic="unets"></select></div>
-        <div class="field"><label>文本编码器（clip_name）</label><select data-key="clip_name" data-dynamic="clips"></select></div>
-        <div class="field"><label>编码器类型（clip_type）</label><select data-key="clip_type" data-dynamic="clip_types"></select></div>
-        <div class="field"><label>VAE</label><select data-key="vae_name" data-dynamic="vaes"></select></div>
-        <div class="field"><label>模型精度</label><select data-key="weight_dtype" data-dynamic="weight_dtypes"></select></div>
-        <div class="field"><label>采样器</label><select data-key="sampler" data-dynamic="samplers"></select></div>
-        <div class="field"><label>调度器</label><select data-key="scheduler" data-dynamic="schedulers"></select></div>
-        <div class="field"><label>步数（steps）</label><input type="number" data-key="steps"></div>
-        <div class="field"><label>CFG</label><input type="number" step="0.5" data-key="cfg"></div>
-      </div>
-    </div>
-    <div class="card">
-      <h2><span class="dot"></span>全局质量词（模型预设里可按模型覆盖）</h2>
-      <div class="grid">
-        <div class="field wide"><label>正面质量词（拼接在提示词最前）</label><textarea data-key="positive_quality"></textarea></div>
-        <div class="field wide"><label>负面质量词（完整负面提示词）</label><textarea data-key="negative_quality"></textarea></div>
       </div>
     </div>
   </section>
 
-  <!-- ================= Tab 3: 模型预设 ================= -->
   <section class="tabpanel" id="tab-presets">
     <div class="card">
-      <h2><span class="dot"></span>模型预设 · 一套配置，一种风格</h2>
-      <div id="preset-list"></div>
-      <div class="row">
-        <button id="btn-add-preset">＋ 添加预设</button>
-        <span class="hint" style="align-self:center">指令里 #编号 / #名称 一键切换；留空的项使用「默认参数」的全局值</span>
+      <div class="row" id="workflow-drop">
+        <button id="btn-add-preset" class="primary">＋ 手动添加</button>
+        <button id="choose-workflow">从工作流导入</button>
+        <span class="hint">拖入 JSON、PNG、WebP 或 JPEG</span>
       </div>
+      <input type="file" id="workflow-file" accept=".json,.png,.webp,.jpg,.jpeg,application/json,image/png,image/webp,image/jpeg" hidden>
+      <div id="import-box" hidden>
+        <select id="import-model" aria-label="选择模型组"></select>
+        <div id="import-preview"></div>
+        <label id="import-loras"><input type="checkbox" id="import-with-loras"> 同时导入 LoRA 及权重</label>
+        <div class="row"><button class="primary" id="apply-import">导入模型组</button><button id="dismiss-import">取消</button></div>
+      </div>
+      <div id="preset-list"></div>
     </div>
   </section>
 
   <!-- ================= Tab 4: LoRA ================= -->
   <section class="tabpanel" id="tab-lora">
     <div class="card">
-      <h2><span class="dot"></span>默认 LoRA（每次生成都自动叠加）</h2>
-      <textarea data-key="default_loras" style="display:none"></textarea>
-      <div class="row" style="flex-wrap:nowrap;margin:0 0 8px">
-        <select id="lora-select" style="flex:1"></select>
-        <input type="number" id="lora-strength" value="1" step="0.05" min="-1" max="2" style="width:100px" placeholder="强度">
-        <button id="btn-add-lora" style="white-space:nowrap">＋ 添加</button>
-      </div>
+      <h2><span class="dot"></span>LoRA 资料库</h2>
+      <div class="row"><select id="lora-select" style="flex:1;min-width:140px" aria-label="可用 LoRA"></select><button id="btn-add-lora">＋ 添加到资料库</button></div>
       <div id="lora-list"></div>
-      <div class="hint">强度范围 -1~2（常用 0.4~1.2）。指令里也可临时叠加：[序号:强度,名称:强度]；大模型也能按用户要求叠加</div>
     </div>
   </section>
 
-  <!-- ================= Tab 5: 图床与发送 ================= -->
-  <section class="tabpanel" id="tab-bed">
-    <div class="card">
-      <h2><span class="dot"></span>图床上传</h2>
-      <div class="grid">
-        <div class="field"><div class="switch" style="margin-top:4px"><input type="checkbox" data-key="bed_enabled" data-type="bool"><label style="margin:0">启用图床上传</label></div><div class="hint">关闭后按媒体图片消息发送</div></div>
-        <div class="field"><label>发图方式（send_mode）</label>
-          <select data-key="send_mode">
-            <option value="markdown">markdown 贴图（需 qqbot-fullmsg-bridge）</option>
-            <option value="image">媒体图片消息（逐张）</option>
-          </select>
-        </div>
-        <div class="field"><label>图床地址</label><input type="text" data-key="bed_base_url"></div>
-        <div class="field"><label>上传接口路径</label><input type="text" data-key="bed_upload_path"></div>
-        <div class="field"><label>文件字段名</label><input type="text" data-key="bed_file_field"></div>
-        <div class="field"><label>上传令牌（X-Token）</label><input type="password" data-key="bed_token" placeholder="留空保持已存令牌"></div>
-      </div>
-      <div class="row"><button id="btn-test-bed">测试图床上传</button></div>
-    </div>
-    <div class="card"><h2><span class="dot"></span>图片消息快捷按钮</h2><div class="field"><div class="switch"><input type="checkbox" data-key="buttons_enabled" data-type="bool"><label>发送图片时附带快捷按钮</label></div><div class="hint">再来一张、倍数放大与原图直链。需要启用 Markdown 发送并安装 QQ 消息桥接插件；显示效果取决于 QQ 客户端。</div></div></div>
-  </section>
-
-  <section class="tabpanel" id="tab-users">
-    <div class="card">
-      <h2><span class="dot"></span>每位用户的生图配置</h2>
-      <p class="section-note">用户在聊天里完成设置后会显示在这里。同一用户的配置独立保存，发送出图指令加提示词即可沿用。</p>
-      <div class="row" style="margin-bottom:16px"><input id="user-search" aria-label="搜索用户" placeholder="搜索昵称或用户编号" style="flex:1"><button id="btn-users">刷新列表</button></div>
-      <div class="table-scroll"><table id="users-table"><thead><tr><th>用户</th><th>底模</th><th>分辨率 / 张数</th><th>LoRA</th><th>操作</th></tr></thead><tbody></tbody></table></div>
-      <div class="row"><button id="users-prev">上一页</button><span id="users-page" class="hint"></span><button id="users-next">下一页</button></div>
-    </div>
-    <div class="card" id="user-editor" hidden>
-      <h2><span class="dot"></span><span id="user-editor-title">编辑用户配置</span></h2>
-      <form id="user-form"><div class="grid">
-        <div class="field wide"><label for="user-model">底模预设</label><select id="user-model"></select></div>
-        <div class="field"><label for="user-width">宽度</label><input id="user-width" type="number" min="64" step="8" required></div>
-        <div class="field"><label for="user-height">高度</label><input id="user-height" type="number" min="64" step="8" required></div>
-        <div class="field"><label for="user-count">张数</label><input id="user-count" type="number" min="1" required></div>
-        <div class="field wide"><div class="switch"><input id="user-inherit-loras" type="checkbox"><label for="user-inherit-loras">沿用全局默认 LoRA</label></div></div>
-        <div class="field wide"><label for="user-loras">个人 LoRA（文件名:强度，每行一条）</label><textarea id="user-loras" placeholder="留空表示不使用 LoRA"></textarea><div class="hint">最多 8 条；强度 -1~2。个人 LoRA 会替代全局默认 LoRA。</div></div>
-      </div><div class="row"><button id="btn-user-save" class="primary" type="submit">保存此用户配置</button><button id="btn-user-cancel" type="button">关闭编辑</button></div><p class="hint">这里单独保存，新的出图请求立即使用修改后的配置。聊天中未完成的旧设置不能覆盖这次修改。</p></form>
-    </div>
-  </section>
-
-  <!-- ================= Tab 6: 任务记录 ================= -->
   <section class="tabpanel" id="tab-jobs">
     <div class="card">
       <h2><span class="dot"></span>最近生成任务</h2>
       <div class="row" style="margin-bottom:10px"><button id="btn-jobs">刷新任务</button></div>
       <div class="table-scroll"><table id="jobs-table">
-        <thead><tr><th>时间</th><th>来源</th><th>参数</th><th>提示词</th><th>状态</th><th>图片</th></tr></thead>
+        <thead><tr><th>生成进度</th><th>时间</th><th>参数</th><th>AI 提示词</th><th>图片</th></tr></thead>
         <tbody></tbody>
       </table></div>
     </div>
   </section>
 
-  <footer class="page-note"><span>COMFYUI STUDIO · 配置中心</span><span>在聊天中发起创作</span></footer>
   <div id="status" role="status" aria-live="polite"></div>
 
 <script>
@@ -306,20 +234,6 @@ th { font-weight:500; color:var(--text-dim); white-space:nowrap; }
   function $(id) { return document.getElementById(id) }
 
   var configLoaded = false, dirty = false, saving = false, editVersion = 0
-  var headings = {
-    gen: ['绘图服务配置', '管理连接、模型和调用规则。保存后，新任务使用新的设置。'],
-    img2img: ['图生图设置', '设置聊天改图与放大的默认行为、原图限制和查找范围。'],
-    default: ['默认模型与采样', '没有指定预设时，使用这里的模型与采样参数。'],
-    presets: ['模型预设', '为不同模型保存配套组件、采样参数与质量词。'],
-    lora: ['默认 LoRA', '管理每次生成自动叠加的 LoRA 与强度。'],
-    bed: ['图床与发送', '设置图片上传与发送方式，完成创作的最后一步。'],
-    users: ['用户生图配置', '查看并调整每位用户保存的底模、尺寸、张数与 LoRA。'],
-    jobs: ['任务记录', '查看最近 50 次任务，进行中的任务每 5 秒更新。']
-  }
-  function paintCommandExamples(config) {
-    $('text-command-example').textContent = (config.command_prefix || '/comfy') + ' 1024x1024 一只猫'
-    $('image-command-example').textContent = '附图后：' + (config.img2img_command_prefix || '/img2img') + ' -d 0.6 改成水彩风格'
-  }
   function connection(state, title, detail) {
     $('connection').dataset.state = state
     $('connection-title').textContent = title
@@ -355,31 +269,20 @@ th { font-weight:500; color:var(--text-dim); white-space:nowrap; }
       btn.classList.add('active')
       var sec = document.getElementById('tab-' + btn.dataset.tab)
       if (sec) sec.classList.add('active')
+      if (btn.dataset.tab === 'lora') document.querySelectorAll('.compat').forEach(box => box.refresh())
       btn.scrollIntoView({block:'nearest',inline:'nearest'})
-      var heading = headings[btn.dataset.tab]
-      $('section-title').textContent = heading[0]; $('section-description').textContent = heading[1]
+      $('section-title').textContent = btn.textContent
       tabs.forEach(function (b) { b.setAttribute('aria-selected', String(b === btn)) })
+      watchJobs()
       try { localStorage.setItem('kira_studio_tab', btn.dataset.tab) } catch (e) {}
-      if (btn.dataset.tab === 'jobs') loadJobs()
-      if (btn.dataset.tab === 'users') loadUsers()
     }
   })
-  try {
-    var last = localStorage.getItem('kira_studio_tab')
-    if (last) {
-      var btn = document.querySelector('#tabs button[data-tab="' + last + '"]')
-      if (btn) btn.click()
-    }
-  } catch (e) {}
-
   // ---------------- config field plumbing ----------------
   function getVal(el) {
-    if (el.dataset.type === 'bool') return el.checked
     if (el.type === 'number') return el.value === '' ? null : Number(el.value)
     return el.value
   }
   function setVal(el, v) {
-    if (el.dataset.type === 'bool') { el.checked = !!v; return }
     if (el.tagName === 'SELECT' && v !== null && v !== undefined && v !== '' && !Array.from(el.options).some(function (o) { return o.value === String(v) })) el.add(new Option(String(v), String(v)))
     el.value = (v === null || v === undefined) ? '' : v
   }
@@ -397,11 +300,19 @@ th { font-weight:500; color:var(--text-dim); white-space:nowrap; }
       .then(function (data) {
         var config = data.config || {}
         fields.forEach(function (el) { setVal(el, config[el.dataset.key]) })
-        var loraEl = document.querySelector('[data-key="default_loras"]')
-        if (loraEl) { loraEntries = parseLoraText(loraEl.value); renderLoraList() }
         presets = Array.isArray(config.model_presets) ? config.model_presets : []
+        for (const p of presets) {
+          p.group_id ||= newGroupId()
+          if (p.clip_type === 'auto') p.clip_type = ''
+          p.supports_img2img = p.supports_img2img === true
+          if (!Object.hasOwn(seedModes,p.seed_mode)) p.seed_mode = 'random'
+          p.seed ??= 0
+          for (const key of ['steps','cfg','sampler','scheduler','positive_quality','negative_quality']) {
+            if (p[key] == null && config[key] != null) p[key] = config[key]
+          }
+        }
+        loadLibrary(config)
         renderPresets()
-        paintCommandExamples(config)
         configLoaded = true
         $('btn-save').disabled = false
         $('save-state').textContent = '所有修改已保存'
@@ -412,22 +323,58 @@ th { font-weight:500; color:var(--text-dim); white-space:nowrap; }
 
   function saveConfig() {
     if (!configLoaded || saving) return Promise.resolve()
-    var invalid = Array.from(document.querySelectorAll('[data-key][type=number], #preset-list input[type=number], #lora-strength')).find(function (el) { return !el.checkValidity() })
+    if (presets.some(p => Object.values(templateReads.get(p) || {}).some(t => t.pending))) {
+      show('请等待模板识别完成再保存', false); return Promise.resolve()
+    }
+    const badSeed = presets.find(p => p.seed_mode !== 'random' && (!Number.isSafeInteger(p.seed) || p.seed < 0 || p.seed > seedMax))
+    if (badSeed) {
+      badSeed._open = true; renderPresets(); document.querySelector('[data-tab="presets"]').click()
+      show(badSeed.name + '：种子必须为 0 到 ' + seedMax + ' 之间的整数', false); return Promise.resolve()
+    }
+    var invalid = Array.from(document.querySelectorAll('[data-key][type=number], #preset-list input[type=number], #lora-list input[type=number]')).find(function (el) { return !el.checkValidity() })
     if (invalid) { invalid.reportValidity(); show('请检查数字输入的范围与步长', false); return Promise.resolve() }
-    if (presets.some(function (p) { return !String(p.name || '').trim() || !p.unet })) { show('请补全每个预设的名称与绘图模型后再保存', false); return Promise.resolve() }
-    var loraEl = document.querySelector('[data-key="default_loras"]')
-    if (loraEl) loraEl.value = serializeLoraText()
-    var payload = {}
+    if (presets.some(function (p) { return !String(p.name || '').trim() || !p.unet })) { show('请补全每个模型组的名称与绘图模型后再保存', false); return Promise.resolve() }
+    var missing = presets.find(p => !p.unet.startsWith('ckpt:') && (!p.clip || !p.clip_type || p.clip_type === 'auto' || !p.vae))
+    if (missing) {
+      missing._open = true; renderPresets(); document.querySelector('[data-tab="presets"]').click()
+      show(missing.name + '：请选择文本编码器、编码器类型和 VAE', false); return Promise.resolve()
+    }
+    for (const p of presets) {
+      for (const [key, tpl] of Object.entries(p.templates || {})) {
+        if (key === 'img2img' && !p.supports_img2img) continue
+        if (tpl.split !== !p.unet.startsWith('ckpt:')) {
+          show(p.name + '：' + (key === 'img2img' ? '图生图' : '文生图') + '模板需要' + (tpl.split ? '分体模型' : '完整模型') + '，请更换模型或模板', false)
+          return Promise.resolve()
+        }
+      }
+    }
+    var names = presets.map(p => p.name.trim().toLowerCase())
+    if (new Set(names).size !== names.length || names.some(n => /^#?\d+$/.test(n))) {
+      show('模型组名称不能重复或只使用编号', false); return Promise.resolve()
+    }
+    var incomplete = loraEntries.find(e => e.segments.some(seg => !String(seg.text || '').trim()))
+    for (var entry of loraEntries) {
+      var low = entry.strength_min, rec = entry.strength, high = entry.strength_max
+      if (![low,rec,high].every(Number.isFinite) || low < -1 || high > 2 || low > rec || rec > high) {
+        renderLoraList(entry)
+        document.querySelector('[data-tab="lora"]').click()
+        show(entry.name + '：权重需满足 -1 ≤ 最低 ≤ 推荐 ≤ 最高 ≤ 2', false)
+        return Promise.resolve()
+      }
+    }
+    if (incomplete) { show('请补全或删除空的激活词段：' + incomplete.name, false); return Promise.resolve() }
+    var payload = {lora_library:loraEntries}
     fields.forEach(function (el) { payload[el.dataset.key] = getVal(el) })
+    payload.comfy_url = draftAddress()
     payload.model_presets = presets
       .filter(function (p) { return p.name && p.unet })
       .map(function (p) {
         var c = {}
         Object.keys(p).forEach(function (k) { if (k.charAt(0) !== '_') c[k] = p[k] })
+        c.name = c.name.trim()
+        if (c.unet.startsWith('ckpt:')) { c.clip = ''; c.clip_type = ''; c.vae = '' }
         return c
       })
-    var tokenEl = document.querySelector('[data-key="bed_token"]')
-    if (tokenEl && tokenEl.value === '') delete payload.bed_token
     // The framework route expects the values wrapped as {"config": {...}}.
     var savedVersion = editVersion
     saving = true; $('btn-save').disabled = true; $('btn-save').textContent = '保存中…'
@@ -441,7 +388,6 @@ th { font-weight:500; color:var(--text-dim); white-space:nowrap; }
           dirty = false; $('btn-save').classList.remove('dirty')
           $('save-state').classList.remove('dirty'); $('save-state').textContent = '所有修改已保存'
         }
-        paintCommandExamples(payload)
         show('配置已保存，新的任务将使用这些设置', true)
       })
       .catch(function (e) { show('保存失败：' + e.message, false) })
@@ -458,23 +404,28 @@ th { font-weight:500; color:var(--text-dim); white-space:nowrap; }
   // ---------------- dynamic lists ----------------
   var dynLists = { unets: [], clips: [], vaes: [], samplers: [], schedulers: [], clip_types: [], weight_dtypes: [], loras: [] }
 
-  function fillSelect(el, list) {
-    var cur = el.value
-    var opts = (list || []).slice()
-    if (cur && opts.indexOf(cur) === -1) opts.unshift(cur)
-    el.innerHTML = ''
-    opts.forEach(function (name) {
-      var opt = document.createElement('option')
-      opt.value = name; opt.textContent = name
-      el.appendChild(opt)
-    })
-    if (cur) el.value = cur
+  var catalogSequence = 0, catalogTimer
+  function draftAddress() {
+    var address = configField('comfy_url').value.trim().replace(/\/+$/, '')
+    if (address && !address.includes('://')) address = 'http://' + address
+    return address
   }
-
+  configField('comfy_url').addEventListener('input', function () {
+    clearTimeout(catalogTimer); catalogSequence++
+    $('btn-refresh-models').disabled = false; $('btn-refresh-models').textContent = '刷新模型'
+    connection('loading','等待读取地址','输入完成后自动连接')
+    catalogTimer = setTimeout(refreshModels, 650)
+  })
   function refreshModels() {
+    clearTimeout(catalogTimer)
+    var ticket = ++catalogSequence, address = draftAddress()
+    try { if (!['http:','https:'].includes(new URL(address).protocol)) throw Error() }
+    catch (_) { connection('error','请填写有效地址','例如 http://127.0.0.1:8188'); return }
+
     var btn = $('btn-refresh-models'); btn.disabled = true; btn.textContent = '读取中…'
-    connection('loading', '正在读取模型', '连接已保存的 ComfyUI 服务')
-    callApi('/comfy-info').then(function (d) {
+    connection('loading', '正在读取模型', address)
+    return request(API_BASE + '/preview-models', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({comfy_url:address}) }).then(function (d) {
+      if (ticket !== catalogSequence) return
       if (!d.ok) throw new Error(d.error || '模型列表读取失败')
       connection('ok', 'ComfyUI 已连接', (d.unets || []).length + ' 个模型 · ' + (d.loras || []).length + ' 个 LoRA · 排队 ' + (d.queue_pending || 0))
       dynLists = {
@@ -483,61 +434,47 @@ th { font-weight:500; color:var(--text-dim); white-space:nowrap; }
         clip_types: d.clip_types || [], weight_dtypes: d.weight_dtypes || [],
         loras: d.loras || []
       }
-      var map = {
-        unets: 'unet_name', clips: 'clip_name', vaes: 'vae_name',
-        samplers: 'sampler', schedulers: 'scheduler',
-        clip_types: 'clip_type', weight_dtypes: 'weight_dtype'
-      }
-      Object.keys(map).forEach(function (key) {
-        var el = document.querySelector('[data-key="' + map[key] + '"]')
-        if (el) fillSelect(el, dynLists[key])
-      })
-      fillSelect($('lora-select'), dynLists.loras)
+      var sel = $('lora-select'), previous = sel.value
+      sel.replaceChildren(...dynLists.loras.map(v => new Option(v,v)))
+      if (dynLists.loras.includes(previous)) sel.value = previous
       renderPresets()
       show('已加载 ' + dynLists.unets.length + ' 个模型、' + dynLists.loras.length +
         ' 个 LoRA；队列：运行 ' + (d.queue_running || 0) + ' / 排队 ' + (d.queue_pending || 0), true)
-    }).catch(function (e) { connection('error', '连接失败', '检查服务地址与网络后重试'); show('读取模型失败：' + e.message, false) })
-      .finally(function () { btn.disabled = false; btn.textContent = '刷新模型' })
+    }).catch(function (e) { if (ticket !== catalogSequence) return; connection('error', '连接失败', '检查地址与网络后重试'); show('读取模型失败：' + e.message, false) })
+      .finally(function () { if (ticket === catalogSequence) { btn.disabled = false; btn.textContent = '刷新模型' } })
   }
 
   function testComfy() {
-    if (dirty) { show('请先保存修改，再测试已保存的连接设置', false); return }
+    if (dirty) return refreshModels()
     var btn = $('btn-test-comfy'); btn.disabled = true
     callApi('/test-comfy', 'POST').then(function (d) {
       btn.disabled = false
-      if (d.ok) show('连接正常 ✓ 绘图模型：' + d.resolved_model, true)
+      if (d.ok) show('连接正常', true)
       else show('连接失败：' + (d.error || ''), false)
-    }).catch(function (e) { btn.disabled = false; show('请求失败：' + e.message, false) })
-  }
-
-  function TestBed() {
-    if (dirty) { show('请先保存修改，再测试已保存的图床设置', false); return }
-    var btn = $('btn-test-bed'); btn.disabled = true
-    callApi('/test-bed', 'POST').then(function (d) {
-      btn.disabled = false
-      if (d.ok) show('测试图上传成功 ✓ ' + d.url, true)
-      else show('上传失败：' + (d.error || ''), false)
     }).catch(function (e) { btn.disabled = false; show('请求失败：' + e.message, false) })
   }
 
   // ---------------- model presets (per-model everything) ----------------
   var presets = []
+  const seedModes = {random:'随机', fixed:'固定', increment:'递增', decrement:'递减'}
+  const seedMax = 281474976710655
+  function resetSeries(p) {
+    p.seed_series = Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-')
+    markDirty()
+  }
 
   function mkSelect(value, listKey, onChange) {
     var sel = document.createElement('select')
-    function fill() {
-      var list = dynLists[listKey] || []
-      var opts = list.slice()
-      if (value && opts.indexOf(value) === -1) opts.unshift(value)
-      opts.unshift('')
-      sel.innerHTML = ''
-      opts.forEach(function (name) {
-        var o = document.createElement('option'); o.value = name; o.textContent = name || '使用全局默认'
-        sel.appendChild(o)
-      })
-      if (value) sel.value = value
+    var options = dynLists[listKey].slice()
+    var missing = value && !options.includes(value)
+    if (missing) options.unshift(value)
+    sel.add(new Option('请选择',''))
+    for (var v of options) {
+      var label = listKey === 'unets' ? modelLabel(v) : v
+      if (v === value && missing && dynLists[listKey].length) label += '（列表中未找到）'
+      sel.add(new Option(label,v))
     }
-    fill()
+    sel.value = value || ''
     sel.onchange = function () { onChange(sel.value); markDirty() }
     return sel
   }
@@ -562,11 +499,90 @@ th { font-weight:500; color:var(--text-dim); white-space:nowrap; }
     return ta
   }
 
+  const promptGuides = {
+    'Anima': '使用英文小写标签，以英文逗号分隔，普通词组用空格。先写人数、角色和作品，再写外观、服饰、动作、表情、背景和构图。复杂场景可追加英文自然语言，分别说明每个人的位置和动作。',
+    'Illustrious / NoobAI': '使用 Danbooru 风格的英文标签，逗号分隔。按人数、角色、作品、外观、服装、姿态、视线、景别、背景和光线排列。只保留画面中可见的特征，避免互相冲突的标签。',
+    'SDXL': '用简洁的英文短语描述画面，以逗号分隔。先明确主体和动作，再补充环境、景别、视角、光线、配色与媒介。重要特征靠前，避免同义词反复堆叠。',
+    'FLUX': '用连贯的英文句子，先说清主体在做什么，再交代空间关系、场景与风格。用具体的光源、材质、颜色和镜头视角表达效果。画面文字用双引号标出原文并说明位置。',
+    'Qwen-Image': '用中文自然语言描写完整画面。先确定主体和构图，再分别说明前景、背景、动作、材质与光影。画面需要文字时，用引号逐字写出原文，注明所在区域、字体风格、颜色和排版。',
+    'Qwen-Image-Edit': '用简明的编辑指令指出要修改哪个对象、在什么位置、改成什么样子，并明确需要保持不变的特征。多图时说明各图用途。替换文字时分别用引号标出旧文字和新文字，保留原有大小写。',
+    'Krea 2': '用英文自然语言直接描述画面。先点明媒介和主体，再交代构图、姿态、环境、色彩及表面质感。说明光线从何处照来、阴影落在哪里。招牌或印刷文字用引号逐字标明。',
+    'Z-Image': '用中文或英文自然语言描述一个具体场景。先交代主体、姿态与环境，再补充相机视角、光源方向、色调和材质细节。用可观察的画面特征代替抽象评价，画中出现的文字用引号标明。'
+  }
+  const templateReads = new WeakMap()
+  function templateBox(p, mode, title) {
+    const box = document.createElement('div'); box.className = 'template-box'; box.dataset.mode = mode
+    const add = (parent, tag, text, cls) => {
+      const node = document.createElement(tag); node.textContent = text; node.className = cls || ''; parent.appendChild(node); return node
+    }
+    function draw() {
+      box.replaceChildren()
+      const tpl = p.templates?.[mode]
+      const row = add(box, 'div', '', 'row')
+      add(row, 'strong', title)
+      const file = add(box, 'input', ''); file.type = 'file'; file.hidden = true; file.accept = $('workflow-file').accept
+      add(row, 'button', tpl ? '更换模板' : '导入模板').onclick = () => file.click()
+      file.onchange = () => { read([...file.files]); file.value = '' }
+      if (tpl) {
+        add(row, 'button', '恢复通用模板').onclick = () => {
+          if (!confirm('移除' + title + '自定义模板，恢复通用模板？')) return
+          delete p.templates[mode]; markDirty(); draw()
+        }
+        add(box, 'div', tpl.filename + ' · ' + (tpl.split ? '分体模型' : '完整模型'), 'hint')
+        for (const item of tpl.fixed) add(box, 'div', '固定 LoRA：' + item.name + ' × ' + item.weight, 'hint')
+        const details = add(box, 'details', '')
+        add(details, 'summary', Object.keys(tpl.graph).length + ' 个节点 · ' + tpl.links + ' 条连线')
+        const map = add(details, 'div', '', 'node-map')
+        for (const [id, n] of Object.entries(tpl.graph)) {
+          const links = Object.entries(n.inputs).filter(([,v]) => Array.isArray(v) && v.length === 2 && typeof v[0] === 'string' && Number.isInteger(v[1]))
+          add(map,'div','#' + id + ' ' + n.class_type + (links.length ? ' · ' : '') + links.map(([k,v]) => k + ' ← #' + v[0] + ':' + v[1]).join('，'))
+        }
+      } else add(box, 'div', '通用模板 · 可拖入 JSON、PNG、WebP 或 JPEG', 'hint')
+      const task = templateReads.get(p)?.[mode]
+      if (task?.pending) {
+        box.querySelectorAll('button').forEach(b => b.disabled = true)
+        add(box, 'div', '正在识别节点与连线…', 'hint')
+      } else if (task?.error) add(box, 'div', task.error, 'template-error').setAttribute('role','alert')
+    }
+    async function read(files) {
+      if (!files.length) return
+      if (!templateReads.has(p)) templateReads.set(p, {})
+      const tasks = templateReads.get(p), task = tasks[mode] = {pending:true}
+      draw()
+      try {
+        if (files.length !== 1) throw Error('每个模板请只拖入一个文件')
+        const address = draftAddress()
+        const documents = await workflowDocuments(files[0])
+        const data = await request(API_BASE + '/read-template', {method:'POST',headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({comfy_url:address,mode,documents})})
+        if (tasks[mode] !== task || !presets.includes(p)) return
+        if (!data.ok) throw Error(data.error)
+        if (address !== draftAddress()) throw Error('ComfyUI 地址已变更，请重新导入')
+        const tpl = data.template
+        if (p.unet && tpl.split !== !p.unet.startsWith('ckpt:')) throw Error('当前模型组与模板类型不同，模板需要' + (tpl.split ? '分体模型' : '完整模型'))
+        p.templates ||= {}; p.templates[mode] = {...tpl, filename:files[0].name}; markDirty()
+      } catch (err) {
+        task.error = files[0].name + '：' + (err instanceof SyntaxError ? 'JSON 格式错误：' : '') + err.message
+      } finally {
+        task.pending = false
+        if (tasks[mode] === task && presets.includes(p)) {
+          if (box.isConnected) draw(); else renderPresets()
+        }
+      }
+    }
+    for (const name of ['dragenter','dragover','dragleave','drop']) box.addEventListener(name, e => {
+      e.preventDefault(); e.stopPropagation(); $('tab-presets').classList.remove('dragging')
+      if (name === 'drop') { box.classList.remove('over'); read([...e.dataTransfer.files]) }
+      else if (name === 'dragleave') { if (!box.contains(e.relatedTarget)) box.classList.remove('over') }
+      else { box.classList.add('over'); e.dataTransfer.dropEffect = 'copy' }
+    })
+    draw(); return box
+  }
   function renderPresets() {
     var box = $('preset-list')
     box.innerHTML = ''
     if (!presets.length) {
-      box.innerHTML = '<div class="hint" style="margin:0">还没有预设。不指定 #模型 时使用「默认出图」的全局配置；先点顶部「↻ 刷新列表」再添加可直接选模型</div>'
+      box.innerHTML = '<div class="hint" style="margin:0">暂无模型组</div>'
       return
     }
     presets.forEach(function (p, i) {
@@ -578,18 +594,22 @@ th { font-weight:500; color:var(--text-dim); white-space:nowrap; }
       name.onclick = function (e) { e.stopPropagation() }
       name.oninput = function () { p.name = name.value; markDirty() }
       var unet = document.createElement('span'); unet.className = 'p-unet'
-      unet.textContent = p.unet || '（未选模型）'
+      unet.textContent = p.unet ? modelLabel(p.unet) : '（未选模型）'
       var stepsTag = document.createElement('span'); stepsTag.className = 'p-steps'
       stepsTag.textContent = p.steps ? p.steps + ' 步' : ''
       var toggle = document.createElement('button'); toggle.className = 'toggle'
       toggle.textContent = p._open ? '▾' : '▸'
-      toggle.setAttribute('aria-label', '展开或收起预设'); toggle.setAttribute('aria-expanded', String(!!p._open))
+      toggle.setAttribute('aria-label', '展开或收起模型组'); toggle.setAttribute('aria-expanded', String(!!p._open))
       var del = document.createElement('button'); del.textContent = '删除'
       del.onclick = function (e) {
         e.stopPropagation()
+        for (const entry of loraEntries) {
+          if (entry.group_ids) entry.group_ids = entry.group_ids.filter(id => id !== p.group_id)
+        }
         presets.splice(i, 1); renderPresets(); markDirty()
       }
-      head.append(num, name, unet, stepsTag, toggle, del)
+      head.append(num, name, unet, stepsTag)
+      head.append(toggle, del)
       var body = document.createElement('div')
       body.className = 'preset-body' + (p._open ? '' : ' collapsed')
       var grid = document.createElement('div'); grid.className = 'grid'
@@ -602,23 +622,68 @@ th { font-weight:500; color:var(--text-dim); white-space:nowrap; }
         grid.appendChild(f)
         return control
       }
-      var backend = document.createElement('select')
-      ;[['','使用全局设置'],['auto','自动识别模型'],['standard','通用 VAE 图生图'],['qwen_edit','Qwen Edit'],['qwen_edit_plus','Qwen Edit Plus'],['qwen_image_2_1','Qwen Image 2.1']].forEach(function (pair) { backend.add(new Option(pair[1], pair[0])) })
-      backend.value = p.img2img_backend || ''; backend.onchange = function () { p.img2img_backend = backend.value; markDirty() }
-      field('图生图工作流', backend)
-      field('绘图模型', mkSelect(p.unet, 'unets', function (v) { p.unet = v; unet.textContent = v || '（未选模型）' }))
-      field('文本编码器', mkSelect(p.clip, 'clips', function (v) { p.clip = v }))
-      field('编码器类型', mkSelect(p.clip_type, 'clip_types', function (v) { p.clip_type = v }))
-      field('VAE', mkSelect(p.vae, 'vaes', function (v) { p.vae = v }))
-      field('模型精度', mkSelect(p.weight_dtype, 'weight_dtypes', function (v) { p.weight_dtype = v }))
-      field('采样器（留空用全局）', mkSelect(p.sampler, 'samplers', function (v) { p.sampler = v }))
-      field('调度器（留空用全局）', mkSelect(p.scheduler, 'schedulers', function (v) { p.scheduler = v }))
-      field('步数（留空用全局）', mkNumber(p.steps, '如 28', 1, 150, 1, function (v) { p.steps = v; stepsTag.textContent = v ? v + ' 步' : '' }))
-      field('CFG（留空用全局）', mkNumber(p.cfg, '如 4', 0.5, 30, 0.5, function (v) { p.cfg = v }))
-      var posTa = mkTextarea(p.positive_quality, '正面质量词，留空使用全局。如：masterpiece, best quality', function (v) { p.positive_quality = v; markDirty() })
-      field('正面质量词（该模型专用）', posTa, true)
-      var negTa = mkTextarea(p.negative_quality, '负面质量词，留空使用全局', function (v) { p.negative_quality = v; markDirty() })
-      field('负面质量词（该模型专用）', negTa, true)
+      field('用途描述', mkTextarea(p.description || '', '例如：适合日系插画和角色立绘', function (v) { p.description = v; markDirty() }), true)
+      const editRow = document.createElement('div'); editRow.className = 'wide field'
+      const editLabel = document.createElement('label'); editLabel.className = 'edit-toggle'
+      const editSwitch = document.createElement('input'); editSwitch.type = 'checkbox'; editSwitch.setAttribute('role', 'switch')
+      editSwitch.checked = p.supports_img2img === true
+      editSwitch.onchange = () => { p.supports_img2img = editSwitch.checked; imageBox.hidden = !editSwitch.checked; markDirty() }
+      editLabel.append(editSwitch, '支持图生图'); editRow.appendChild(editLabel); grid.appendChild(editRow)
+      const area = document.createElement('div'); area.className = 'wide field'
+      const caption = document.createElement('label'); caption.textContent = '自定义模板'
+      const pair = document.createElement('div'); pair.className = 'grid pair'
+      const imageBox = templateBox(p, 'img2img', '图生图'); imageBox.hidden = !editSwitch.checked
+      pair.append(templateBox(p, 'txt2img', '文生图'), imageBox); area.append(caption, pair); grid.appendChild(area)
+      const guide = field('提示词写法', mkTextarea(p.prompt_guide, '', v => { p.prompt_guide = v; markDirty() }), true)
+      const bar = document.createElement('div'); bar.className = 'guide-bar'
+      guide.before(bar); bar.appendChild(bar.previousElementSibling)
+      const templates = document.createElement('select'); templates.setAttribute('aria-label', '填入写法模板')
+      templates.add(new Option('填入模板', '')); templates.options[0].disabled = true
+      for (const name of Object.keys(promptGuides)) templates.add(new Option(name, name))
+      templates.selectedIndex = 0
+      templates.onchange = () => {
+        const text = promptGuides[templates.value]; templates.selectedIndex = 0
+        if (!text || guide.value === text) return
+        if (guide.value.trim() && !Object.values(promptGuides).includes(guide.value) && !confirm('替换当前提示词写法？')) return
+        guide.value = text; guide.dispatchEvent(new Event('input')); guide.focus()
+      }
+      bar.appendChild(templates)
+      field('绘图模型', mkSelect(p.unet, 'unets', function (v) {
+        p.unet = v; p.clip = ''; p.vae = ''; p.clip_type = ''; p.weight_dtype = 'default'
+        delete p.img2img_backend; renderPresets()
+      }))
+      if (p.unet && !p.unet.startsWith('ckpt:')) {
+        field('文本编码器', mkSelect(p.clip, 'clips', function (v) { p.clip = v }))
+        field('编码器类型', mkSelect(p.clip_type, 'clip_types', function (v) { p.clip_type = v }))
+        field('VAE', mkSelect(p.vae, 'vaes', function (v) { p.vae = v }))
+        field('模型精度', mkSelect(p.weight_dtype, 'weight_dtypes', function (v) { p.weight_dtype = v }))
+      }
+      field('采样器', mkSelect(p.sampler, 'samplers', function (v) { p.sampler = v }))
+      field('调度器', mkSelect(p.scheduler, 'schedulers', function (v) { p.scheduler = v }))
+      field('步数', mkNumber(p.steps, '如 28', 1, 150, 1, function (v) { p.steps = v; stepsTag.textContent = v ? v + ' 步' : '' }))
+      field('CFG', mkNumber(p.cfg, '如 4', 0.1, 30, 'any', function (v) { p.cfg = v }))
+      const mode = document.createElement('select')
+      for (const [key,label] of Object.entries(seedModes)) mode.add(new Option(label,key))
+      mode.value = p.seed_mode
+      field('种子生成后处理', mode)
+      const seed = mkNumber(p.seed, '0', 0, seedMax, 1, v => { p.seed = v; resetSeries(p) })
+      seed.value = p.seed
+      field('种子', seed)
+      function syncSeed() {
+        const random = p.seed_mode === 'random'
+        seed.parentElement.hidden = random; seed.disabled = random; seed.required = !random
+        seed.parentElement.querySelector('label').textContent = p.seed_mode === 'fixed' ? '种子' : '起始种子'
+      }
+      mode.onchange = () => {
+        p.seed_mode = mode.value
+        if ((mode.value === 'random' && !seed.validity.valid) || p.seed === '') { p.seed = 0; seed.value = 0 }
+        resetSeries(p); syncSeed()
+      }
+      syncSeed()
+      var posTa = mkTextarea(p.positive_quality, '可选', function (v) { p.positive_quality = v; markDirty() })
+      field('正面质量词', posTa, true)
+      var negTa = mkTextarea(p.negative_quality, '可选', function (v) { p.negative_quality = v; markDirty() })
+      field('负面质量词', negTa, true)
       body.appendChild(grid)
       head.onclick = function () {
         p._open = !p._open
@@ -631,97 +696,462 @@ th { font-weight:500; color:var(--text-dim); white-space:nowrap; }
     })
   }
 
-  function addPreset() {
-    var first = function (key) { return dynLists[key][0] || '' }
-    presets.push({
-      name: '预设' + (presets.length + 1),
-      unet: first('unets'),
-      clip: first('clips'),
-      clip_type: first('clip_types') || 'stable_diffusion',
-      vae: first('vaes'),
-      weight_dtype: first('weight_dtypes') || 'default',
-      sampler: '', scheduler: '', steps: '', cfg: '',
-      positive_quality: '', negative_quality: '',
-      _open: true
-    })
+  function newGroupId() {
+    return Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-')
+  }
+  function addPreset(values = {}) {
+    if (!configLoaded) return show('请等待配置加载完成', false)
+    const base = values.name && !/^#?\d+$/.test(values.name) ? values.name : '模型组'
+    let name = base, i = 2
+    while (presets.some(p => p.name.trim().toLowerCase() === name.toLowerCase())) name = base + ' ' + i++
+    presets.push({seed_mode:'random', seed:0, supports_img2img:false, unet:'', clip:'', clip_type:'', vae:'', weight_dtype:'default',
+      sampler:'euler', scheduler:'simple', steps:30, cfg:4, positive_quality:'', negative_quality:'',
+      ...values, name, group_id:newGroupId(), _open:true})
     renderPresets(); markDirty()
+    const input = $('preset-list').lastElementChild.querySelector('.p-name'); input.focus(); input.select()
   }
 
-  // ---------------- default LoRA builder ----------------
-  var loraEntries = []
-
-  function parseLoraText(text) {
-    var out = []
-    String(text || '').split('\n').forEach(function (line) {
-      line = line.trim()
-      if (!line) return
-      var name = line, strength = 1
-      var idx = line.lastIndexOf(':')
-      if (idx > 0) {
-        var s = parseFloat(line.slice(idx + 1))
-        if (!isNaN(s)) { name = line.slice(0, idx).trim(); strength = s }
+  // Read loader settings only. Imported nodes are never submitted or executed.
+  function readWorkflow(doc) {
+    var source = doc.prompt && typeof doc.prompt === 'object' ? doc.prompt : doc.workflow || doc
+    var ui = Array.isArray(source.nodes), links = new Map(), nodes = new Map()
+    if (ui) (source.links || []).forEach(function (l) {
+      links.set(String(l.id ?? l[0]), String(l.origin_id ?? l[1]))
+    })
+    Object.entries(ui ? source.nodes : source).forEach(function ([key, n]) {
+      if (!n || typeof n !== 'object' || n.mode === 2) return
+      var type = ui ? n.type : n.class_type
+      if (!type) return
+      var inputs = {}, parents = [], w = n.widgets_values || []
+      if (ui) {
+        ;(n.inputs || []).forEach(function (v) {
+          if (v.link != null && links.has(String(v.link))) parents.push(links.get(String(v.link)))
+        })
+        if (!Array.isArray(w)) inputs = w
+      } else {
+        inputs = n.inputs || {}
+        Object.values(inputs).forEach(function (v) { if (Array.isArray(v) && v.length === 2) parents.push(String(v[0])) })
       }
-      if (name) out.push({ name: name, strength: Math.max(-1, Math.min(2, strength)) })
+      var id = String(ui ? n.id : key)
+      var get = (name, i) => inputs[name] ?? w[i]
+      var node = {id, type, parents}
+      nodes.set(id, node)
+      if (n.mode === 4) return
+      function file(name) {
+        var value = get(name, 0)
+        return typeof value === 'string' && !/^__.*__$/.test(value) ? value.trim() : ''
+      }
+      if (type === 'KSampler' || type === 'KSamplerAdvanced') {
+        const offset = type === 'KSampler' ? 2 : 3
+        node.sampling = {}
+        const seed = get(type === 'KSampler' ? 'seed' : 'noise_seed', offset-2)
+        if (Number.isSafeInteger(seed) && seed >= 0 && seed <= seedMax) {
+          node.sampling.seed = seed
+          const control = get('control_after_generate',offset-1)
+          if (Object.hasOwn(seedModes,control)) node.sampling.seed_mode = control
+        }
+        ;['steps','cfg','sampler_name','scheduler'].forEach((key,i) => {
+          const value = get(key,offset+i)
+          if (i < 2 ? typeof value === 'number' && value > 0 : typeof value === 'string') {
+            node.sampling[key === 'sampler_name' ? 'sampler' : key] = value
+          }
+        })
+      } else if (type === 'CheckpointLoaderSimple' || type === 'CheckpointLoader') {
+        var ckpt = type === 'CheckpointLoader' && ui && Array.isArray(w) ? w[1] : file('ckpt_name')
+        if (typeof ckpt === 'string' && ckpt) node.model = 'ckpt:' + ckpt
+      } else if (type === 'UNETLoader') {
+        node.model = file('unet_name'); node.dtype = get('weight_dtype', 1)
+      } else if (type === 'CLIPLoader') {
+        node.clip = file('clip_name'); node.clipType = get('type', 1)
+      } else if (type === 'VAELoader') node.vae = file('vae_name')
+      else if (type === 'LoraLoader' || type === 'LoraLoaderModelOnly') {
+        var name = file('lora_name')
+        var strength = (v) => typeof v === 'number' && Number.isFinite(v) ? Math.max(-1, Math.min(2, v)) : 1
+        if (name) node.lora = { name, strength:strength(get('strength_model', 1)), model_only:type === 'LoraLoaderModelOnly' || get('strength_clip', 2) === 0 }
+      }
     })
-    return out
-  }
-
-  function serializeLoraText() {
-    return loraEntries.map(function (e) { return e.name + ':' + e.strength }).join('\n')
-  }
-
-  function renderLoraList() {
-    var box = $('lora-list')
-    box.innerHTML = ''
-    if (!loraEntries.length) {
-      box.innerHTML = '<div class="hint" style="margin:0">还没有添加默认 LoRA（可选）</div>'
-      return
+    var all = Array.from(nodes.values())
+    function upstream(root) {
+      var seen = new Set(), result = []
+      function visit(n) {
+        if (!n || seen.has(n.id)) return
+        seen.add(n.id); n.parents.forEach(id => visit(nodes.get(id))); result.push(n)
+      }
+      visit(root); return result
     }
-    loraEntries.forEach(function (e, i) {
-      var row = document.createElement('div'); row.className = 'lora-row'
-      var name = document.createElement('span'); name.className = 'name'; name.textContent = e.name
-      var st = document.createElement('span'); st.textContent = '@ ' + e.strength
-      var del = document.createElement('button'); del.textContent = '删除'
-      del.onclick = function () { loraEntries.splice(i, 1); renderLoraList(); markDirty() }
-      row.append(name, st, del)
-      box.appendChild(row)
+    var outputs = all.filter(n => ['SaveImage','PreviewImage'].includes(n.type))
+    var branches = outputs.map(upstream).filter(group => group.some(n => n.model))
+    if (!branches.length) branches = [all]
+    var choices = []
+    branches.forEach(function (group) {
+      group.filter(n => n.model).forEach(function (model) {
+        var branch = group.filter(n => !n.lora || !n.parents.length || upstream(n).includes(model))
+        var clips = branch.filter(n => n.clip), vaes = branch.filter(n => n.vae)
+        var split = !model.model.startsWith('ckpt:')
+        var multiple = branch.filter(n => n.model).length > 1
+        var samplers = branch.filter(n => n.sampling && (!n.parents.length || upstream(n).includes(model)))
+        var clip = split && !multiple && clips.length === 1 ? clips[0] : null
+        var flags = []
+        if (clips.length > 1 || vaes.length > 1) flags.push('多个配套组件，请手动补选。')
+        if (branch.some(n => /^(Dual|Triple|Quadruple)CLIPLoader/.test(n.type))) flags.push('多编码器节点不支持，未导入该节点。')
+        if (!split && (clips.length || vaes.length)) flags.push('完整模型将使用内置编码器和 VAE。')
+        if (branch.filter(n => n.model).length > 1) flags.push('多个底模，请确认分体组件。')
+        var text = (v, fallback) => typeof v === 'string' && !v.startsWith('__') ? v : fallback
+        choices.push({ id:model.id, model:model.model, clip:clip?.clip || '', clipType:text(clip?.clipType,''), sampling:samplers.length === 1 ? samplers[0].sampling : {},
+          vae:split && !multiple && vaes.length === 1 ? vaes[0].vae : '', dtype:text(model.dtype, 'default'),
+          loras:branch.filter(n => n.lora).map(n => ({...n.lora})), flags })
+      })
     })
+    if (!choices.length) throw new Error('未识别到可用底模。请选择包含 UNETLoader 或 CheckpointLoaderSimple 的 ComfyUI JSON。')
+    var unique = new Map()
+    choices.forEach(c => unique.set(JSON.stringify(c), c))
+    return Array.from(unique.values())
   }
 
+  var imports = []
+  function configField(key) { return document.querySelector('[data-key="' + key + '"]') }
+  function modelLabel(value) { return value.startsWith('ckpt:') ? '完整模型 · ' + value.slice(5) : '分体模型 · ' + value }
+  function previewImport() {
+    var item = imports[$('import-model').selectedIndex]
+    if (!item) return
+    var lines = [modelLabel(item.model)]
+    if (dynLists.unets.length && !dynLists.unets.some(m => m.replaceAll('\\','/') === item.model.replaceAll('\\','/'))) {
+      lines.push('当前模型列表中没有此文件，请先在 ComfyUI 安装或检查文件名。')
+    }
+    if (item.clip) lines.push('编码器：' + item.clip + ' · ' + item.clipType)
+    if (item.vae) lines.push('VAE：' + item.vae)
+    if (!item.model.startsWith('ckpt:') && (!item.clip || !item.clipType || !item.vae)) lines.push('组件不完整，导入后请补选。')
+    if (item.sampling.sampler) lines.push('采样：' + [item.sampling.sampler, item.sampling.scheduler, item.sampling.steps && item.sampling.steps + ' 步', item.sampling.cfg && 'CFG ' + item.sampling.cfg].filter(Boolean).join(' · '))
+    item.loras.forEach(l => lines.push('LoRA：' + l.name + ' · 权重 ' + l.strength))
+    $('import-preview').textContent = lines.concat(item.flags).join('\n')
+    $('import-loras').hidden = !item.loras.length
+    $('import-with-loras').checked = !!item.loras.length
+  }
+  $('import-model').onchange = previewImport
+  // Read metadata in the browser; image pixels and workflow files stay local.
+  async function workflowDocuments(file) {
+    const bytes = new Uint8Array(await file.arrayBuffer())
+    const view = new DataView(bytes.buffer), utf8 = new TextDecoder()
+    const text = (p,n) => utf8.decode(bytes.subarray(p,p+n))
+    const docs = {prompt:[], workflow:[]}
+    function collect(key, value) {
+      try {
+        if (typeof value === 'string') value = JSON.parse(value.replace(/^\uFEFF/, '').trim())
+        if (value && typeof value === 'object') docs[key].push(value)
+      } catch (_) {} // Other embedded entries may still be readable.
+    }
+    function readExif(data) {
+      // ComfyUI stores prompt:... and workflow:... in EXIF text fields.
+      for (const part of utf8.decode(data).split('\0')) {
+        const match = part.match(/(?:^|[^a-z])(prompt|workflow)\s*:\s*(\{[\s\S]*\})\s*$/i)
+        if (match) collect(match[1].toLowerCase(),match[2])
+        else if (part.trim().startsWith('{')) collect('workflow',part)
+      }
+    }
+    async function pngText(type, chunk) {
+      const end = chunk.indexOf(0), key = utf8.decode(chunk.subarray(0,end)).toLowerCase()
+      if (end < 0 || !['prompt','workflow'].includes(key)) return
+      let pos = end + 1, compressed = type === 'zTXt'
+      if (type === 'zTXt') pos++
+      if (type === 'iTXt') {
+        compressed = chunk[pos] === 1; pos += 2
+        for (let i=0;i<2;i++) { pos = chunk.indexOf(0,pos)+1; if (!pos) return }
+      }
+      let body = chunk.subarray(pos)
+      if (compressed) {
+        const stream = new Blob([body]).stream().pipeThrough(new DecompressionStream('deflate'))
+        body = new Uint8Array(await new Response(stream).arrayBuffer())
+      }
+      collect(key,utf8.decode(body))
+    }
+    if (text(1,3) === 'PNG') {
+      for (let pos=8;pos+12<=bytes.length;) {
+        const n = view.getUint32(pos), type = text(pos+4,4)
+        if (pos+12+n > bytes.length) break
+        if (['tEXt','iTXt','zTXt'].includes(type)) {
+          try { await pngText(type,bytes.subarray(pos+8,pos+8+n)) } catch (_) {}
+        }
+        pos += 12+n
+        if (type === 'IEND') break
+      }
+    } else if (text(0,4) === 'RIFF' && text(8,4) === 'WEBP') {
+      for (let pos=12;pos+8<=bytes.length;) {
+        const n = view.getUint32(pos+4,true)
+        if (text(pos,4) === 'EXIF') readExif(bytes.subarray(pos+8,pos+8+n))
+        pos += 8+n+(n%2)
+      }
+    } else if (bytes[0] === 255 && bytes[1] === 216) {
+      for (let pos=2;pos+4<=bytes.length && bytes[pos]===255;) {
+        const marker = bytes[pos+1], n = view.getUint16(pos+2)
+        if (marker===218 || marker===217 || n<2) break
+        if (marker===225 || marker===254) readExif(bytes.subarray(pos+4,pos+2+n))
+        pos += 2+n
+      }
+    } else {
+      const obj = JSON.parse(utf8.decode(bytes))
+      if (obj && typeof obj === 'object') {
+        collect('prompt',obj.prompt); collect('workflow',obj.workflow)
+        if (!docs.prompt.length && !docs.workflow.length) collect('workflow',obj)
+      }
+    }
+    const result = [...docs.prompt,...docs.workflow]
+    if (!result.length) throw Error('未找到工作流信息，请使用原始图片或导出 JSON。')
+    return result
+  }
+
+  let importTicket = 0
+  async function importWorkflow(files) {
+    if (!files.length) return
+    const ticket = ++importTicket
+    $('import-box').hidden = true; imports = []
+    if (files.length !== 1) return show('请一次导入一个文件', false)
+    try {
+      const documents = await workflowDocuments(files[0])
+      if (ticket !== importTicket) return
+      let failure
+      for (const doc of documents) {
+        try { imports = readWorkflow(doc); break } catch (e) { failure = e }
+      }
+      if (!imports.length) throw failure || Error('未识别到模型组')
+      const select = $('import-model'); select.replaceChildren()
+      imports.forEach((item,i) => select.add(new Option((i+1) + '. ' + modelLabel(item.model) + ' · 节点 ' + item.id, String(i))))
+      select.hidden = imports.length === 1
+      $('import-box').hidden = false; previewImport()
+    } catch (e) {
+      if (ticket === importTicket) show(e instanceof SyntaxError ? '无法读取文件，请使用 JSON 或带工作流的原图。' : e.message, false)
+    }
+  }
+  $('choose-workflow').onclick = () => $('workflow-file').click()
+  $('workflow-file').onchange = function () { importWorkflow(Array.from(this.files)); this.value = '' }
+  const dropZone = $('tab-presets')
+  for (const event of ['dragenter','dragover']) dropZone.addEventListener(event, e => {
+    if (!e.dataTransfer.types.includes('Files')) return
+    e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; dropZone.classList.add('dragging')
+  })
+  dropZone.addEventListener('dragleave', e => { if (!dropZone.contains(e.relatedTarget)) dropZone.classList.remove('dragging') })
+  dropZone.addEventListener('drop', e => {
+    e.preventDefault(); dropZone.classList.remove('dragging'); importWorkflow(Array.from(e.dataTransfer.files))
+  })
+  $('dismiss-import').onclick = () => { $('import-box').hidden = true; imports = [] }
+  $('apply-import').onclick = function () {
+    const item = imports[$('import-model').selectedIndex]
+    if (!item || !configLoaded) return
+    function match(list, path) {
+      const norm = s => s.replace(/\\/g, '/')
+      return list.find(v => norm(v) === norm(path)) || path
+    }
+    if ($('import-with-loras').checked) {
+      item.loras.forEach(l => upsertLora({...l, name:match(dynLists.loras,l.name)}))
+      renderLoraList()
+    }
+    const base = item.model.replace(/^ckpt:/,'').split(/[\\/]/).pop().replace(/\.(safetensors|ckpt|pt|gguf)$/i,'')
+    $('import-box').hidden = true; imports = []
+    addPreset({name:base, unet:match(dynLists.unets,item.model), clip:match(dynLists.clips,item.clip),
+      vae:match(dynLists.vaes,item.vae), clip_type:item.clipType, weight_dtype:item.dtype, ...item.sampling})
+  }
+
+  // LoRA catalog: descriptions are for the model; only selected text enters the graph.
+  var loraEntries = []
+  function withRanges(e) {
+    var v = e.strength
+    e.strength_min ??= v > 0 ? Math.min(0.4, v) : v
+    e.strength_max ??= v > 0 ? Math.max(1, v) : 0
+    return e
+  }
+  function loadLibrary(config) {
+    var entries = config.lora_library
+    if (!Array.isArray(entries)) {
+      entries = String(config.default_loras || '').split('\n').filter(s => s.trim()).map(function (line) {
+        var parts = line.trim().split(':')
+        return {name:parts[0], strength:parts[1] ? Number(parts[1]) : 1}
+      })
+    }
+    loraEntries = entries.filter(e => e && e.name).map(e => withRanges({
+      name:e.name, description:e.description || '', enabled:e.enabled !== false,
+      group_ids:Array.isArray(e.group_ids) ? e.group_ids : null,
+      strength:e.strength ?? 0.8, model_only:!!e.model_only || e.clip === 0,
+      strength_min:e.strength_min, strength_max:e.strength_max,
+      segments:Array.isArray(e.segments) ? e.segments.map(s => ({...s})) : []
+    }))
+    renderLoraList()
+  }
+  function upsertLora(entry) {
+    var current = loraEntries.find(e => e.name === entry.name)
+    if (current) {
+      current.strength = Math.max(current.strength_min, Math.min(current.strength_max, entry.strength))
+      current.model_only = !!entry.model_only
+      return current
+    }
+    var created = {name:entry.name, strength:entry.strength, model_only:!!entry.model_only,
+      enabled:true, description:'', segments:[]}
+    loraEntries.push(withRanges(created)); return created
+  }
   function addLora() {
-    var sel = $('lora-select'), st = $('lora-strength')
-    var name = sel.value
-    if (!name) { show('请先点顶部「↻ 刷新列表」加载 LoRA', false); return }
-    var strength = Math.max(-1, Math.min(2, st.value === '' ? 1 : Number(st.value)))
-    if (!Number.isFinite(strength)) { show('请输入有效的 LoRA 强度', false); return }
-    var existing = loraEntries.find(function (e) { return e.name === name })
-    if (existing) existing.strength = strength
-    else loraEntries.push({ name: name, strength: strength })
-    renderLoraList(); markDirty()
-    show(name + ' @ ' + strength + ' 已加入默认列表，记得保存', true)
+    var name = $('lora-select').value
+    if (!name) return show('请先刷新模型并选择 LoRA', false)
+    var entry = loraEntries.find(e => e.name === name)
+    if (!entry) { entry = upsertLora({name, strength:0.8}); markDirty() }
+    renderLoraList(entry)
+    var panel = $('lora-list').children[loraEntries.indexOf(entry)]
+    panel.scrollIntoView({block:'nearest'}); panel.querySelector('textarea').focus()
+  }
+  function renderLoraList(expand) {
+    var box = $('lora-list'); box.replaceChildren()
+    function el(parent, tag, text, css) {
+      var child = document.createElement(tag); if (css) child.className = css
+      if (text != null) child.textContent = text
+      parent.appendChild(child); return child
+    }
+    function edit(parent, title, obj, key, type, placeholder) {
+      var label = el(parent, 'label', title, 'field')
+      var input = el(label, type === 'textarea' ? 'textarea' : 'input')
+      if (type !== 'textarea') input.type = type
+      if (type === 'number') { input.min = -1; input.max = 2; input.step = 'any'; input.required = true }
+      if (type === 'checkbox') input.checked = !!obj[key]
+      else input.value = obj[key] ?? ''
+      input.placeholder = placeholder || ''
+      input.oninput = function () {
+        obj[key] = type === 'number' ? input.valueAsNumber : type === 'checkbox' ? input.checked : input.value
+        markDirty()
+      }
+      return input
+    }
+    function groupPicker(panel, entry) {
+      const box = el(panel, 'details', null, 'compat')
+      const header = el(box, 'summary')
+      el(header, 'span', '适配模型组')
+      const count = el(header, 'small')
+      const options = el(box, 'div', null, 'compat-options')
+      function option(text, checked, change) {
+        const label = el(options, 'label')
+        const input = el(label, 'input'); input.type = 'checkbox'; input.checked = checked
+        label.append(text)
+        input.onchange = () => { change(input.checked); markDirty(); sync() }
+        return input
+      }
+      function sync() {
+        const all = entry.group_ids == null
+        const [master, ...choices] = options.querySelectorAll('input')
+        if (!master) return
+        master.checked = all
+        choices.forEach((input, i) => { input.checked = all || entry.group_ids.includes(presets[i].group_id) })
+        const n = choices.filter(input => input.checked).length
+        master.indeterminate = !all && n > 0
+        count.textContent = all ? '全部' : n ? '已选 ' + n + ' 组' : '未选择'
+      }
+      box.refresh = () => {
+        options.replaceChildren()
+        if (!presets.length) { count.textContent = '暂无模型组'; return }
+        option('全部模型组', false, checked => { entry.group_ids = checked ? null : [] })
+        presets.forEach((p, i) => option(p.name.trim() || '#' + (i+1), false, checked => {
+          const ids = new Set(entry.group_ids ?? presets.map(g => g.group_id))
+          if (checked) ids.add(p.group_id); else ids.delete(p.group_id)
+          entry.group_ids = [...ids]
+        }))
+        sync()
+      }
+      box.refresh()
+    }
+    loraEntries.forEach(function (e) {
+      var panel = el(box, 'details', null, 'library-card'); panel.open = e === expand
+      var title = el(panel, 'summary')
+      el(title, 'span', e.name + ' · ' + e.segments.length + ' 段')
+      var toggle = el(title, 'label', '启用', 'edit-toggle')
+      var on = el(toggle, 'input')
+      on.type = 'checkbox'; on.setAttribute('role', 'switch'); on.checked = e.enabled
+      on.setAttribute('aria-label', '启用 ' + e.name)
+      on.onchange = function () { e.enabled = on.checked; markDirty() }
+      edit(panel, 'LoRA 描述', e, 'description', 'textarea', '告诉 AI 适合什么角色、画风、场景或底模')
+      groupPicker(panel, e)
+      el(panel, 'p', 'AI 在这个范围内选择权重，未指定时用推荐值。三个值相同即可锁定。', 'hint')
+      var group = el(panel, 'div', null, 'weights')
+      edit(group, '最低权重', e, 'strength_min', 'number')
+      edit(group, '推荐权重', e, 'strength', 'number')
+      edit(group, '最高权重', e, 'strength_max', 'number')
+      e.segments.forEach(function (seg, i) {
+        var part = el(panel, 'div', null, 'trigger-part')
+        el(part,'strong','第 ' + (i+1) + ' 段')
+        edit(part,'这段的用途',seg,'description','text','例如：雨天穿的黄色外套')
+        edit(part,'激活词',seg,'text','textarea','例如：yellow raincoat, hood up')
+        var actions = el(part,'div',null,'row')
+        edit(actions,'选中此 LoRA 时必带',seg,'always','checkbox')
+        el(actions,'button','删除此段').onclick = function () { e.segments.splice(i,1); renderLoraList(e); markDirty() }
+      })
+      var actions = el(panel, 'div', null, 'row')
+      el(actions,'button','＋ 添加激活词段').onclick = function () {
+        e.segments.push({description:'',text:'',always:false}); markDirty(); renderLoraList(e)
+        var parts = box.querySelectorAll('details[open] .trigger-part'); parts[parts.length-1].querySelector('input').focus()
+      }
+      el(actions,'button','移出资料库').onclick = function () {
+        if (!confirm('移除这条 LoRA 配置和激活词？不会删除模型文件。')) return
+        loraEntries.splice(loraEntries.indexOf(e),1); renderLoraList(); markDirty()
+      }
+    })
+    if (!box.children.length) el(box,'p','尚未添加 LoRA。可以只使用底模绘图。','hint')
   }
 
   // ---------------- jobs ----------------
-  function esc(s) {
-    return String(s === null || s === undefined ? '' : s)
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  var jobsLoading = false, refreshPending = false, stream = null, fallbackTimer = null
+  var states = { pending:'准备中', preparing:'准备中', queued:'排队中', waiting:'等待结果', running:'生成中', finishing:'处理结果', downloading:'接收图片', done:'已完成', failed:'失败' }
+  function paintProgress(cell, j) {
+    cell.replaceChildren()
+    var tag = document.createElement('span')
+    tag.className = 'tag ' + j.status
+    tag.textContent = states[j.status] || '等待中'
+    cell.appendChild(tag)
+    if (j.status === 'running' && j.total > 0) {
+      var bar = document.createElement('progress')
+      bar.max = j.total; bar.value = j.step
+      bar.setAttribute('aria-label', '当前采样进度')
+      var text = document.createElement('div')
+      text.textContent = '采样 ' + j.step + '/' + j.total + ' 步 · ' + Math.floor(j.step * 100 / j.total) + '%'
+      cell.append(bar, text)
+    }
   }
-
-  var jobsLoading = false
+  function watchJobs() {
+    if (stream) stream.close()
+    stream = null; clearInterval(fallbackTimer)
+    if (document.hidden || !$('tab-jobs').classList.contains('active')) return
+    loadJobs()
+    function fallback() {
+      if (stream) stream.close()
+      stream = null; clearInterval(fallbackTimer)
+      fallbackTimer = setInterval(loadJobs, 1500)
+    }
+    if (!window.EventSource) return fallback()
+    stream = new EventSource(API_BASE + '/progress')
+    stream.onerror = fallback
+    stream.onmessage = function (event) {
+      var jobs = JSON.parse(event.data)
+      var rows = document.querySelectorAll('#jobs-table tbody tr[data-id]')
+      if (jobs.length !== rows.length || jobs.some(function (j, i) {
+        return rows[i].dataset.id !== j.id || rows[i].dataset.status !== j.status ||
+          rows[i].dataset.error !== (j.delivery_error || '')
+      })) return loadJobs()
+      jobs.forEach(function (j, i) {
+        if (j.status === 'running') paintProgress(rows[i].cells[0], j)
+      })
+    }
+  }
+  document.addEventListener('visibilitychange', watchJobs)
+  window.addEventListener('pagehide', function () { if (stream) stream.close(); clearInterval(fallbackTimer) })
   function loadJobs() {
-    if (jobsLoading) return
+    if (jobsLoading) { refreshPending = true; return }
     jobsLoading = true; $('btn-jobs').disabled = true
     callApi('/jobs').then(function (d) {
       if (!d.ok) throw new Error(d.error || '读取失败')
       var tbody = document.querySelector('#jobs-table tbody'); tbody.replaceChildren()
-      var states = { preparing:'准备原图', pending:'排队中', running:'生成中', done:'已完成', failed:'失败' }
       ;(d.jobs || []).forEach(function (j) {
         var tr = document.createElement('tr')
         function cell(text, className) { var td = document.createElement('td'); td.textContent = text; if (className) td.className = className; tr.appendChild(td); return td }
-        cell(j.time); cell(j.source === 'llm' ? '大模型' : j.source === 'web' ? '网页创作' : '聊天指令')
-        cell((j.mode === 'img2img' ? '图生图 · ' + j.denoise + '\n' : '文生图\n') + j.width + ' × ' + j.height + ' / ' + j.count + ' 张', 'mono')
+        tr.dataset.id = j.id; tr.dataset.status = j.status; tr.dataset.error = j.delivery_error || ''
+        var status = cell(''); paintProgress(status, j)
+        cell(j.time)
+        cell((j.group_name ? j.group_name + '\n' : '') + (j.mode === 'img2img' ? '图生图 · ' + j.denoise + '\n' : '文生图\n') + j.width + ' × ' + j.height + ' / ' + j.count + ' 张', 'mono')
+        if (j.seed != null) { const line = document.createElement('div'); line.textContent = '种子：' + j.seed; tr.lastChild.appendChild(line) }
+        if (j.template) { const line = document.createElement('div'); line.textContent = '模板：' + j.template; tr.lastChild.appendChild(line) }
+        if (j.loras && j.loras.length) { var detail = document.createElement('div'); detail.className = 'hint'; detail.textContent = 'LoRA：' + j.loras.join('、'); tr.lastChild.appendChild(detail) }
         var prompt = cell((j.prompt || '').slice(0,120),'mono'); prompt.title = j.prompt || ''; prompt.style.maxWidth = '260px'
-        var status = cell(''); var tag = document.createElement('span'); tag.className = 'tag ' + (states[j.status] ? j.status : 'pending'); tag.textContent = states[j.status] || '未知'; status.appendChild(tag)
         if (j.delivery_error) { var err = document.createElement('div'); err.textContent = '发送失败：' + j.delivery_error; status.appendChild(err) }
         var images = cell(''); var group = document.createElement('div'); group.className = 'job-images'
         ;(j.files || []).map(function (_, i) { return API_BASE + '/output-image/' + j.id + '/' + i }).forEach(function (url) {
@@ -734,92 +1164,19 @@ th { font-weight:500; color:var(--text-dim); white-space:nowrap; }
         if (j.error) { var error = document.createElement('div'); error.textContent = j.error; error.style.color = 'var(--err)'; images.appendChild(error) }
         tbody.appendChild(tr)
       })
-      if (!(d.jobs || []).length) { var row = document.createElement('tr'); var td = document.createElement('td'); td.colSpan = 6; td.className = 'empty'; td.textContent = '还没有作品记录。回到聊天，试着让 Kira 画一张图吧。'; row.appendChild(td); tbody.appendChild(row) }
+      if (!(d.jobs || []).length) { var row = document.createElement('tr'); var td = document.createElement('td'); td.colSpan = 5; td.className = 'empty'; td.textContent = '暂无任务'; row.appendChild(td); tbody.appendChild(row) }
     }).catch(function (e) { show('读取任务失败：' + e.message, false) })
-      .finally(function () { jobsLoading = false; $('btn-jobs').disabled = false })
+      .finally(function () { jobsLoading = false; $('btn-jobs').disabled = false; if (refreshPending) { refreshPending = false; loadJobs() } })
   }
 
-  // ---------------- per-user saved profiles ----------------
-  var userProfiles = [], userPage = 0, editingUser = null, userLoading = false
-  function loadUsers() {
-    if (userLoading) return
-    userLoading = true; $('btn-users').disabled = true
-    return callApi('/user-settings').then(function (data) {
-      userProfiles = data.profiles || []; renderUsers()
-    }).catch(function (e) { show('读取用户配置失败：' + e.message, false) })
-      .finally(function () { userLoading = false; $('btn-users').disabled = false })
-  }
-  function renderUsers() {
-    var query = $('user-search').value.trim().toLowerCase()
-    var list = userProfiles.filter(function (p) { return (p.nickname + ' ' + p.user_id + ' ' + p.adapter).toLowerCase().includes(query) })
-    var pages = Math.max(1, Math.ceil(list.length / 20)); userPage = Math.max(0, Math.min(userPage, pages-1))
-    var body = document.querySelector('#users-table tbody'); body.replaceChildren()
-    list.slice(userPage*20,userPage*20+20).forEach(function (profile) {
-      var row = document.createElement('tr')
-      function cell(text) { var td = document.createElement('td'); td.textContent = text; td.style.overflowWrap = 'anywhere'; row.appendChild(td); return td }
-      cell((profile.nickname || profile.user_id) + '\n' + profile.adapter + ' · ' + profile.user_id).className = 'mono'
-      cell(profile.model ? profile.model.name : '全局默认底模')
-      cell(profile.width + ' × ' + profile.height + '\n' + profile.count + ' 张')
-      cell(profile.loras === null ? '沿用全局默认' : (profile.loras || []).map(function (l) { return l.name + ':' + l.strength_model }).join('、') || '不使用')
-      var button = document.createElement('button'); button.textContent = '编辑'; button.onclick = function () { editUser(profile) }; cell('').appendChild(button)
-      body.appendChild(row)
-    })
-    if (!list.length) { var row = document.createElement('tr'), td = document.createElement('td'); td.colSpan = 5; td.className = 'empty'; td.textContent = query ? '没有匹配的用户' : '还没有用户保存配置。在聊天中发送设置指令即可开始。'; row.appendChild(td); body.appendChild(row) }
-    $('users-page').textContent = '第 ' + (userPage+1) + '/' + pages + ' 页 · ' + list.length + ' 位用户'
-    $('users-prev').disabled = userPage === 0; $('users-next').disabled = userPage >= pages-1
-  }
-  function editUser(profile) {
-    if (!configLoaded) { show('请等待全局配置读取完成',false); return }
-    editingUser = JSON.parse(JSON.stringify(profile)); $('user-editor').hidden = false
-    $('user-editor-title').textContent = '编辑：' + (profile.nickname || profile.user_id)
-    var select = $('user-model'); select.replaceChildren(new Option('全局默认底模',''))
-    presets.forEach(function (p,i) { if (p.name && p.unet) select.add(new Option(p.name,String(i))) })
-    var index = presets.findIndex(function (p) { return profile.model && p.name === profile.model.name && p.unet === profile.model.unet })
-    if (profile.model && index === -1) { select.add(new Option('已移除的预设：' + profile.model.name,'missing')); select.value = 'missing' }
-    else select.value = index === -1 ? '' : String(index)
-    $('user-width').value = profile.width; $('user-height').value = profile.height; $('user-count').value = profile.count
-    $('user-inherit-loras').checked = profile.loras === null
-    $('user-loras').value = (profile.loras || []).map(function (l) { return l.name + ':' + l.strength_model + (l.strength_clip !== l.strength_model ? ':' + l.strength_clip : '') }).join('\n')
-    $('user-loras').disabled = profile.loras === null
-    $('user-editor').scrollIntoView({block:'start',behavior:'smooth'})
-  }
-  $('user-form').onsubmit = function (e) {
-    e.preventDefault(); if (!editingUser || !$('user-form').reportValidity()) return
-    if (dirty) { show('请先保存顶部的全局配置修改，再编辑用户配置',false); return }
-    try {
-      if ($('user-model').value === 'missing') throw new Error('请选择有效的底模预设')
-      var preset = $('user-model').value === '' ? null : presets[Number($('user-model').value)]
-      var loras = null
-      if (!$('user-inherit-loras').checked) loras = $('user-loras').value.split('\n').filter(function (line) { return line.trim() }).map(function (line) {
-        var parts = line.split(':'), sc = null, sm
-        if (parts.length > 2 && Number.isFinite(Number(parts[parts.length-1])) && Number.isFinite(Number(parts[parts.length-2]))) sc = Number(parts.pop())
-        var raw = parts.pop(); sm = Number(raw); var name = parts.join(':').trim()
-        if (!name || !raw.trim() || !Number.isFinite(sm) || sm < -1 || sm > 2 || (sc !== null && (!Number.isFinite(sc) || sc < -1 || sc > 2))) throw new Error('LoRA 格式应为 文件名:强度，范围 -1~2')
-        return {name:name,strength_model:sm,strength_clip:sc === null ? sm : sc}
-      })
-      var payload = {revision:editingUser.revision,model:preset ? {name:preset.name,unet:preset.unet} : null,width:Number($('user-width').value),height:Number($('user-height').value),count:Number($('user-count').value),loras:loras}
-    } catch(error) { show(error.message,false); return }
-    $('btn-user-save').disabled = true
-    request(API_BASE + '/user-settings/' + editingUser.id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
-      .then(function () { $('user-editor').hidden = true; editingUser = null; show('用户配置已保存，下次出图生效',true); return loadUsers() })
-      .catch(function (error) { show('用户配置未保存：' + error.message,false) })
-      .finally(function () { $('btn-user-save').disabled = false })
-  }
-  $('btn-users').onclick = loadUsers
-  $('user-search').oninput = function () { userPage = 0; renderUsers() }
-  $('users-prev').onclick = function () { userPage--; renderUsers() }
-  $('users-next').onclick = function () { userPage++; renderUsers() }
-  $('user-inherit-loras').onchange = function () { $('user-loras').disabled = this.checked }
-  $('btn-user-cancel').onclick = function () { editingUser = null; $('user-editor').hidden = true }
 
   // ---------------- wire up ----------------
   $('btn-save').onclick = saveConfig
   $('btn-refresh-models').onclick = refreshModels
   $('btn-test-comfy').onclick = testComfy
-  $('btn-test-bed').onclick = TestBed
   $('btn-jobs').onclick = loadJobs
   $('btn-add-lora').onclick = addLora
-  $('btn-add-preset').onclick = addPreset
+  $('btn-add-preset').onclick = () => addPreset()
 
   renderLoraList()
   fields.forEach(function (el) {
@@ -830,7 +1187,15 @@ th { font-weight:500; color:var(--text-dim); white-space:nowrap; }
   tabs.forEach(function (b) { b.setAttribute('aria-selected', String(b.classList.contains('active'))) })
   window.addEventListener('beforeunload', function (e) { if (dirty) { e.preventDefault(); e.returnValue = '' } })
   document.addEventListener('keydown', function (e) { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); saveConfig() } })
-  setInterval(function () { if (!document.hidden && $('tab-jobs').classList.contains('active')) loadJobs() }, 5000)
+  try {
+    var last = localStorage.getItem('kira_studio_tab')
+    if (last === 'default') last = 'presets'
+    if (last) {
+      var btn = document.querySelector('#tabs button[data-tab="' + last + '"]')
+      if (btn) btn.click()
+    }
+  } catch (e) {}
+
   loadConfig().then(function () { refreshModels() }).catch(function () {})
 
   if (window.PluginPageContext && window.PluginPageContext.ready) {
